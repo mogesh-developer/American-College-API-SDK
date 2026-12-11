@@ -17,7 +17,7 @@ def settings_inline_menu(chat_id: int):
         InlineKeyboardButton(f"🎯 Target: {target_pct}%", callback_data="set_cycle_target"),
         InlineKeyboardButton("🏫 Portal Info", callback_data="set_portal_info"),
         InlineKeyboardButton("🧹 Clear Cache", callback_data="set_clear_cache"),
-        InlineKeyboardButton("💬 Feedback (Voice/Text)", callback_data="set_voice_feedback"),
+        InlineKeyboardButton("💬🎤 Feedback", callback_data="set_voice_feedback"),
         InlineKeyboardButton("ℹ️ About", callback_data="set_about"),
         InlineKeyboardButton("🔄 Switch Account", callback_data="set_switch_account")
     )
@@ -106,7 +106,7 @@ def register_handlers(bot: TeleBot):
             bot.answer_callback_query(call.id)
             msg = bot.send_message(
                 chat_id,
-                "💬 *Anonymous Feedback & Review*\n\nYou can either:\n🎤 **Send a Voice Message**, OR\n✍️ **Type your message** below!",
+                "🎤 *Voice Feedback & Review*\n\nHold the microphone button and send a **Voice Message** (or type a message) to share your feedback!",
                 parse_mode="Markdown"
             )
             bot.register_next_step_handler(msg, process_feedback_message)
