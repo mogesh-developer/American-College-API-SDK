@@ -170,11 +170,7 @@ def get_credentials(telegram_id: int):
             "token": row.get("api_token")
         }
     except Exception as e:
-        print(f"⚠️ Decryption failed for user {telegram_id} (encryption key mismatch). Clearing credentials: {e}")
-        try:
-            delete_credentials(telegram_id)
-        except Exception:
-            pass
+        print(f"⚠️ Decryption failed for user {telegram_id} (check ENCRYPTION_KEY): {e}")
         return None
 
 @retry_on_disconnect
