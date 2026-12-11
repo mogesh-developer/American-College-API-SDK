@@ -145,7 +145,7 @@ def register_handlers(bot: TeleBot):
             full_att = client.full_attendance()
             if full_att and full_att.dayorder_records and day_num is not None:
                 for rec in full_att.dayorder_records:
-                    if rec.day_value == day_num and rec.timetable:
+                    if str(rec.day_value).strip() == str(day_num) and rec.timetable:
                         for item in rec.timetable:
                             schedule.append({
                                 "hour": item.hour_value,
