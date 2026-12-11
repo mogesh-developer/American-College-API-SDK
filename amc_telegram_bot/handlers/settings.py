@@ -18,6 +18,7 @@ def settings_inline_menu(chat_id: int):
         InlineKeyboardButton("🏫 Portal Info", callback_data="set_portal_info"),
         InlineKeyboardButton("🧹 Clear Cache", callback_data="set_clear_cache"),
         InlineKeyboardButton("🎤 Voice Feedback", callback_data="set_voice_feedback"),
+        InlineKeyboardButton("ℹ️ About", callback_data="set_about"),
         InlineKeyboardButton("🔄 Switch Account", callback_data="set_switch_account")
     )
     return markup
@@ -110,6 +111,20 @@ def register_handlers(bot: TeleBot):
             )
             bot.register_next_step_handler(msg, process_feedback_message)
 
+        elif call.data == "set_about":
+            bot.answer_callback_query(call.id)
+            about_text = (
+                "👨‍💻 *ABOUT THE DEVELOPER*\n"
+                "━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                "✨ *Built by:* `Mogeshwaran M`\n"
+                "🆔 *Roll No:* `25PCS205`\n"
+                "🎓 *Class:* `II Year M.Sc. Computer Science`\n"
+                "🏫 *College:* `The American College`\n"
+                "━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                "💡 _Crafted with care to make campus life smarter & faster._"
+            )
+            bot.edit_message_text(about_text, chat_id=chat_id, message_id=msg_id, parse_mode="Markdown", reply_markup=settings_inline_menu(chat_id))
+
         elif call.data == "set_switch_account":
             from ..database.sqlite import delete_credentials
             from ..utils.session_manager import session_manager
@@ -119,6 +134,20 @@ def register_handlers(bot: TeleBot):
             user_cache.clear_user(chat_id)
             bot.answer_callback_query(call.id, "Logged out!")
             bot.send_message(chat_id, "🔄 Logged out. Tap **🔐 Login** below to sign in with another account.", parse_mode="Markdown", reply_markup=login_menu())
+
+    @bot.message_handler(commands=["about"])
+    def cmd_about(message: Message):
+        about_text = (
+            "👨‍💻 *ABOUT THE DEVELOPER*\n"
+            "━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+            "✨ *Built by:* `Mogeshwaran M`\n"
+            "🆔 *Roll No:* `25PCS205`\n"
+            "🎓 *Class:* `II Year M.Sc. Computer Science`\n"
+            "🏫 *College:* `The American College`\n"
+            "━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+            "💡 _Crafted with care to make campus life smarter & faster._"
+        )
+        bot.send_message(message.chat.id, about_text, parse_mode="Markdown")
 
     @bot.message_handler(commands=["feedback"])
     def cmd_feedback(message: Message):

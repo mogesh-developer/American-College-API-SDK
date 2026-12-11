@@ -108,15 +108,3 @@ INSERT INTO weekly_timetable (day_order, hour, code, subject_name, staff) VALUES
 ('D6', 4, '24PCS5403', 'Advanced DBMS (ADBMS)', 'KBA'),
 ('D6', 5, '24PCS5403', 'Advanced DBMS (ADBMS)', 'KBA')
 ON CONFLICT (day_order, hour) DO NOTHING;
-
--- 8. Store user voice/text feedback & reviews
-CREATE TABLE IF NOT EXISTS user_feedback (
-    id BIGSERIAL PRIMARY KEY,
-    telegram_id BIGINT NOT NULL,
-    username TEXT,
-    feedback_type TEXT DEFAULT 'voice',
-    voice_file_id TEXT,
-    duration INT,
-    text_message TEXT,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
