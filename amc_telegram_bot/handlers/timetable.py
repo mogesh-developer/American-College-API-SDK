@@ -165,6 +165,32 @@ def register_handlers(bot: TeleBot):
         except Exception:
             pass
 
+        if not schedule:
+            # Query live portal timetable using a known date for that Day Order from the 2026-27 Academic Calendar
+            DAY_ORDER_DATES = {
+                "D1": "2026-12-07",
+                "D2": "2026-12-08",
+                "D3": "2026-12-09",
+                "D4": "2026-12-10",
+                "D5": "2026-12-11",
+                "D6": "2026-12-14",
+            }
+            target_date = DAY_ORDER_DATES.get(day_order)
+            if target_date:
+                try:
+                    client = get_client_for_user(call.message.chat.id)
+                    tt = client.timetable(type_str="today", date_str=target_date)
+                    if tt and tt.schedule:
+                        for item in tt.schedule:
+                            schedule.append({
+                                "hour": item.hour,
+                                "code": "",
+                                "name": item.subject_name or (f"Subject #{item.subject_id}" if item.subject_id else "Class"),
+                                "staff": item.teacher_name or "-"
+                            })
+                except Exception:
+                    pass
+
         text = format_day_order_message(day_order, schedule)
 
         try:
