@@ -110,14 +110,21 @@ def register_handlers(bot: TeleBot):
             if not items:
                 text = "ℹ️ *No syllabus records found for your current semester.*"
             else:
-                lines = ["📖 *CURRENT SEMESTER SYLLABUS*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n"]
-                for it in items[:15]:
+                lines = [
+                    "📖 *CURRENT SEMESTER SYLLABUS*",
+                    "━━━━━━━━━━━━━━━━━━━━━━━━━",
+                    "```",
+                    f"{'Code':<11} {'Subject':<24}",
+                    "-" * 36
+                ]
+                for it in items[:20]:
                     if isinstance(it, dict):
-                        code = it.get("subject_code") or it.get("sub_code") or ""
-                        name = it.get("subject_name") or it.get("sub_name") or "Subject"
-                        lines.append(f"• `{code}` - *{name}*")
+                        code = (it.get("subject_code") or it.get("sub_code") or "-")[:10]
+                        name = (it.get("subject_name") or it.get("sub_name") or "Subject")[:23]
+                        lines.append(f"{code:<11} {name:<24}")
                     else:
-                        lines.append(f"• {it}")
+                        lines.append(str(it)[:35])
+                lines.append("```")
                 text = "\n".join(lines)
             bot.edit_message_text(text, chat_id=chat_id, message_id=loading_msg.message_id, parse_mode="Markdown")
         except Exception as e:

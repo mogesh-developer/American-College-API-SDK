@@ -168,31 +168,22 @@ def show_absence_history(bot: TeleBot, chat_id: int, message_id: int, page=0):
         sorted_dates = sorted(grouped.keys(), reverse=True)
 
         text = (
-            "📅 *Absence History*\n\n"
+            f"📅 *Absence History ({len(sorted_dates)} days)*\n\n"
             "Choose a date 👇"
         )
 
-        markup = InlineKeyboardMarkup(row_width=1)
-
-        start_idx = page * 5
-        end_idx = start_idx + 5
-        page_dates = sorted_dates[start_idx:end_idx]
-
-        for d in page_dates:
+        markup = InlineKeyboardMarkup(row_width=3)
+        date_buttons = []
+        for d in sorted_dates:
             try:
                 parsed_dt = datetime.strptime(d, "%Y-%m-%d")
-                lbl = parsed_dt.strftime("📅 %d %b")
+                lbl = parsed_dt.strftime("%d %b")
             except Exception:
-                lbl = f"📅 {d}"
-            markup.add(InlineKeyboardButton(lbl, callback_data=f"att_date_{d}"))
+                lbl = d
+            date_buttons.append(InlineKeyboardButton(f"📅 {lbl}", callback_data=f"att_date_{d}"))
 
-        nav_row = []
-        if page > 0:
-            nav_row.append(InlineKeyboardButton("⬅️ Prev", callback_data=f"att_history_{page-1}"))
-        if end_idx < len(sorted_dates):
-            nav_row.append(InlineKeyboardButton("Next ➡️", callback_data=f"att_history_{page+1}"))
-        if nav_row:
-            markup.add(*nav_row)
+        if date_buttons:
+            markup.add(*date_buttons)
 
         markup.add(
             InlineKeyboardButton("⬅️ Back", callback_data="att_menu"),

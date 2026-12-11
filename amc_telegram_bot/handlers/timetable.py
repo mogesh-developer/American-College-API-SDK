@@ -153,7 +153,29 @@ def register_handlers(bot: TeleBot):
     @bot.callback_query_handler(func=lambda call: call.data.startswith("timetable_"))
     def handle_timetable_callback(call):
         day_order = call.data.split("_")[1]
-        schedule = get_weekly_timetable(day_order)
+        day_num = int(day_order.replace("D", "")) if day_order.startswith("D") and day_order[1:].isdigit() else None
+        schedule = []
+
+        try:
+            client = get_client_for_user(call.message.chat.id)
+            full_att = client.full_attendance()
+            if full_att and full_att.dayorder_records and day_num is not None:
+                for rec in full_att.dayorder_records:
+                    if rec.day_value == day_num and rec.timetable:
+                        for item in rec.timetable:
+                            schedule.append({
+                                "hour": item.hour_value,
+                                "code": item.subject_code,
+                                "name": item.subject_name or item.short_name or item.subject_code,
+                                "staff": item.teacher_name or "-"
+                            })
+                        break
+        except Exception:
+            pass
+
+        if not schedule:
+            schedule = get_weekly_timetable(day_order)
+
         text = format_day_order_message(day_order, schedule)
 
         try:
