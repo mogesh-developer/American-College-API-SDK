@@ -96,11 +96,23 @@ def register_handlers(bot: TeleBot):
                 if not marks:
                     text = f"ℹ️ No continuous internal assessment marks found for **{title}**."
                 else:
-                    lines = [f"📊 **Internal Marks (CIA) — {title}:**\n"]
-                    for m in marks[:15]:
-                        test = f" ({m.test_name})" if m.test_name else ""
-                        max_m = f"/{m.max_mark}" if m.max_mark else ""
-                        lines.append(f"• **{m.subject_code}** - {m.subject_name}\n  🎯 Mark: `{m.mark}{max_m}`{test}")
+                    # Group marks by subject_code for a clean table-like layout
+                    grouped = {}
+                    for m in marks:
+                        key = m.subject_code or m.subject_name or "Subject"
+                        grouped.setdefault(key, {"name": m.subject_name, "items": []})["items"].append(m)
+
+                    lines = [f"📊 *INTERNAL MARKS (CIA) — {title}*", "━━━━━━━━━━━━━━━━━━━━━━━━━\n"]
+                    for code, info in list(grouped.items())[:8]:
+                        lines.append(f"📘 *{code}* — _{info['name']}_")
+                        lines.append("```")
+                        lines.append(f"{'Test':<18} {'Score':>10}")
+                        lines.append("-" * 29)
+                        for m in info["items"]:
+                            t_name = (m.test_name or "CIA")[:17]
+                            score = f"{m.mark}/{m.max_mark}" if m.max_mark else f"{m.mark}"
+                            lines.append(f"{t_name:<18} {score:>10}")
+                        lines.append("```\n")
                     text = "\n".join(lines)
                 bot.edit_message_text(text, chat_id=chat_id, message_id=call.message.message_id, parse_mode="Markdown", reply_markup=internal_semester_menu())
             except AMCException as e:
