@@ -14,7 +14,19 @@ class ExamService(BaseService):
 
         data = self._post(endpoints.INTERNAL_MARKS, payload if payload else None)
         response = APIResponse(data)
-        return parse_many(InternalMark, response.data)
+        marks = parse_many(InternalMark, response.data)
+
+        if not marks:
+            # Fallback to the internal-result page endpoints used by /stu/app/internal-result
+            try:
+                sub_data = self._post(endpoints.INT_RESULT_SUBJECTS, payload if payload else None)
+                sub_resp = APIResponse(sub_data)
+                if sub_resp.data:
+                    marks = parse_many(InternalMark, sub_resp.data)
+            except Exception:
+                pass
+
+        return marks
 
     def exam_months(self):
         data = self._post(endpoints.EXAM_MONTHS_LIST)

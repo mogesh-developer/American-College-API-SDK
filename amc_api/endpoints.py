@@ -39,6 +39,8 @@ NEWS = "/api/mob/stu/v1/news/list-news"
 
 # Exam Results & Marks
 INTERNAL_MARKS = "/api/mob/stu/v1/exam-results/internal-marks"
+INT_RESULT_SUBJECTS = "/api/mob/stu/v1/exam-results/int-result-subjects"
+INT_RESULT_SUBJECT_MARKS = "/api/mob/stu/v1/exam-results/int-result-subject-marks"
 EXAM_RESULTS_LIST = "/api/mob/stu/v1/exam-results/list-results"
 EXAM_RESULT_DATA = "/api/mob/stu/v1/exam-results/exam-result-data"
 EXAM_MONTHS_LIST = "/api/mob/stu/v1/exam-results/exam-months-list"
