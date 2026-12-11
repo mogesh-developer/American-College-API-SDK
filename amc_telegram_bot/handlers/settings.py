@@ -17,6 +17,7 @@ def settings_inline_menu(chat_id: int):
         InlineKeyboardButton(f"🎯 Target: {target_pct}%", callback_data="set_cycle_target"),
         InlineKeyboardButton("🏫 Portal Info", callback_data="set_portal_info"),
         InlineKeyboardButton("🧹 Clear Cache", callback_data="set_clear_cache"),
+        InlineKeyboardButton("🎤 Voice Feedback", callback_data="set_voice_feedback"),
         InlineKeyboardButton("🔄 Switch Account", callback_data="set_switch_account")
     )
     return markup
@@ -100,6 +101,15 @@ def register_handlers(bot: TeleBot):
             bot.answer_callback_query(call.id, "Clearing cache...")
             cmd_clear_cache(call.message)
 
+        elif call.data == "set_voice_feedback":
+            bot.answer_callback_query(call.id)
+            msg = bot.send_message(
+                chat_id,
+                "🎤 *Voice Feedback & Review*\n\nHold the microphone button and send a **Voice Message** (or type a message) to share your feedback!",
+                parse_mode="Markdown"
+            )
+            bot.register_next_step_handler(msg, process_feedback_message)
+
         elif call.data == "set_switch_account":
             from ..database.sqlite import delete_credentials
             from ..utils.session_manager import session_manager
@@ -109,3 +119,53 @@ def register_handlers(bot: TeleBot):
             user_cache.clear_user(chat_id)
             bot.answer_callback_query(call.id, "Logged out!")
             bot.send_message(chat_id, "🔄 Logged out. Tap **🔐 Login** below to sign in with another account.", parse_mode="Markdown", reply_markup=login_menu())
+
+    @bot.message_handler(commands=["feedback"])
+    def cmd_feedback(message: Message):
+        msg = bot.send_message(
+            message.chat.id,
+            "🎤 *Voice Feedback & Review*\n\nHold the microphone button and send a **Voice Message** (or type a message) to share your feedback!",
+            parse_mode="Markdown"
+        )
+        bot.register_next_step_handler(msg, process_feedback_message)
+
+    def process_feedback_message(message: Message):
+        from ..database.sqlite import save_feedback
+        from ..config import ADMIN_TELEGRAM_ID
+
+        chat_id = message.chat.id
+        username = message.from_user.username if message.from_user else None
+
+        try:
+            if message.voice:
+                save_feedback(
+                    telegram_id=chat_id,
+                    username=username,
+                    feedback_type="voice",
+                    voice_file_id=message.voice.file_id,
+                    duration=message.voice.duration
+                )
+                if ADMIN_TELEGRAM_ID:
+                    try:
+                        bot.send_message(int(ADMIN_TELEGRAM_ID), f"🎤 *New Voice Feedback* from `{chat_id}` (@{username or 'N/A'}):", parse_mode="Markdown")
+                        bot.send_voice(int(ADMIN_TELEGRAM_ID), message.voice.file_id)
+                    except Exception:
+                        pass
+                bot.send_message(chat_id, "✅ *Thank you!* Your voice feedback has been recorded.", parse_mode="Markdown")
+            elif message.text:
+                save_feedback(
+                    telegram_id=chat_id,
+                    username=username,
+                    feedback_type="text",
+                    text_message=message.text
+                )
+                if ADMIN_TELEGRAM_ID:
+                    try:
+                        bot.send_message(int(ADMIN_TELEGRAM_ID), f"💬 *New Text Feedback* from `{chat_id}` (@{username or 'N/A'}):\n\n{message.text}", parse_mode="Markdown")
+                    except Exception:
+                        pass
+                bot.send_message(chat_id, "✅ *Thank you!* Your feedback has been recorded.", parse_mode="Markdown")
+            else:
+                bot.send_message(chat_id, "⚠️ Please send a voice message or text. Use /feedback to try again.")
+        except Exception as e:
+            bot.send_message(chat_id, f"❌ Could not save feedback: {e}")

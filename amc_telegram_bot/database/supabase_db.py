@@ -186,6 +186,19 @@ def delete_credentials(telegram_id: int):
 
 
 @retry_on_disconnect
+def save_feedback(telegram_id: int, username: str = None, feedback_type: str = "voice", voice_file_id: str = None, duration: int = None, text_message: str = None):
+    data = {
+        "telegram_id": telegram_id,
+        "username": username,
+        "feedback_type": feedback_type,
+        "voice_file_id": voice_file_id,
+        "duration": duration,
+        "text_message": text_message
+    }
+    supabase.table("user_feedback").insert(data).execute()
+
+
+@retry_on_disconnect
 def get_cached_attendance(telegram_id: int):
     # Use PostgREST relationship join to fetch subject name
     res = supabase.table("attendance").select(
