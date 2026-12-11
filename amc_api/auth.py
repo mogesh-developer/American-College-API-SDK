@@ -14,8 +14,8 @@ class AMCAuth:
         payload = {
             "student_status": "admitted",
             "fgh_dkv": "",
-            "registerno": reg_no,
-            "dob": dob
+            "registerno": reg_no.strip().upper(),
+            "dob": dob.strip()
         }
 
         response = self.session.post(

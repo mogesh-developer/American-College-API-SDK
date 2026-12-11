@@ -20,17 +20,17 @@ class Profile:
     def from_dict(cls, data):
 
         return cls(
-            id=data["id"],
-            uuid=data["uuid"],
-            student_name=data["student_name"].strip(),
-            register_no=data["registerno"],
-            email=data["email"],
-            mobile=data["mobile"],
-            semester=data["semester"],
-            course_name=data["course_name"],
-            department_name=data["department_name"],
-            batch=data["batch"],
-            college_year=data["college_year"],
+            id=data.get("id", 0),
+            uuid=data.get("uuid", ""),
+            student_name=(data.get("student_name") or "").strip(),
+            register_no=data.get("registerno") or "",
+            email=data.get("email") or "",
+            mobile=data.get("mobile") or "",
+            semester=data.get("semester") or 0,
+            course_name=data.get("course_name") or "",
+            department_name=data.get("department_name") or "",
+            batch=data.get("batch") or "",
+            college_year=data.get("college_year") or "",
         )
 
     def __str__(self):
