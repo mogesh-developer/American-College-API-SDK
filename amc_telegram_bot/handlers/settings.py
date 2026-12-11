@@ -166,32 +166,32 @@ def register_handlers(bot: TeleBot):
         try:
             if message.voice:
                 save_feedback(
-                    telegram_id=chat_id,
-                    username=username,
+                    telegram_id=0,
+                    username="anonymous",
                     feedback_type="voice",
                     voice_file_id=message.voice.file_id,
                     duration=message.voice.duration
                 )
                 if ADMIN_TELEGRAM_ID:
                     try:
-                        bot.send_message(int(ADMIN_TELEGRAM_ID), f"🎤 *New Voice Feedback* from `{chat_id}` (@{username or 'N/A'}):", parse_mode="Markdown")
+                        bot.send_message(int(ADMIN_TELEGRAM_ID), "🎤 *New Anonymous Voice Feedback:*", parse_mode="Markdown")
                         bot.send_voice(int(ADMIN_TELEGRAM_ID), message.voice.file_id)
                     except Exception:
                         pass
-                bot.send_message(chat_id, "✅ *Thank you!* Your voice feedback has been recorded.", parse_mode="Markdown")
+                bot.send_message(chat_id, "✅ *Thank you!* Your anonymous voice feedback has been recorded.", parse_mode="Markdown")
             elif message.text:
                 save_feedback(
-                    telegram_id=chat_id,
-                    username=username,
+                    telegram_id=0,
+                    username="anonymous",
                     feedback_type="text",
                     text_message=message.text
                 )
                 if ADMIN_TELEGRAM_ID:
                     try:
-                        bot.send_message(int(ADMIN_TELEGRAM_ID), f"💬 *New Text Feedback* from `{chat_id}` (@{username or 'N/A'}):\n\n{message.text}", parse_mode="Markdown")
+                        bot.send_message(int(ADMIN_TELEGRAM_ID), f"💬 *New Anonymous Feedback:*\n\n{message.text}", parse_mode="Markdown")
                     except Exception:
                         pass
-                bot.send_message(chat_id, "✅ *Thank you!* Your feedback has been recorded.", parse_mode="Markdown")
+                bot.send_message(chat_id, "✅ *Thank you!* Your anonymous feedback has been recorded.", parse_mode="Markdown")
             else:
                 bot.send_message(chat_id, "⚠️ Please send a voice message or text. Use /feedback to try again.")
         except Exception as e:

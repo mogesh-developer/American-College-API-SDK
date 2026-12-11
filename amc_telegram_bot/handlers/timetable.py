@@ -3,7 +3,6 @@ from telebot.types import Message, InlineKeyboardMarkup, InlineKeyboardButton
 from ..utils.sdk_helper import get_client_for_user, UserNotRegistered
 from amc_api.exceptions import LoginError, AMCException
 from datetime import datetime
-from ..database.sqlite import get_weekly_timetable
 
 
 def get_day_order_keyboard():
@@ -101,27 +100,12 @@ def register_handlers(bot: TeleBot):
             )
 
             # 2. Fetch live dynamic schedule directly from the portal
-            schedule_added = False
             try:
                 tt = client.timetable(type_str="today")
                 if tt:
                     text += format_schedule_from_api(tt)
-                    schedule_added = True
             except Exception:
-                pass
-
-            # Fallback to day order lookup from database if portal schedule is empty and day_key exists
-            if not schedule_added and day_val_str not in ("Holiday", "Unknown"):
-                num = day_val_str.split(" ")[-1]
-                day_key = f"D{num}" if num.isdigit() else None
-                if day_key:
-                    db_sched = get_weekly_timetable(day_key)
-                    if db_sched:
-                        text += f"📝 *Today's Schedule ({day_key}):*\n\n"
-                        for entry in db_sched:
-                            code = f"`{entry['code']}` " if entry.get("code") else ""
-                            staff = f" | `{entry['staff']}`" if entry.get("staff") else ""
-                            text += f"🕒 *Hour {entry['hour']}:* {code}\n  ↳ *{entry.get('name')}*{staff}\n\n"
+                text += "ℹ️ *Unable to load today's schedule from portal.*\n\n"
 
             text += (
                 "━━━━━━━━━━━━━━━━━━━━━━━━━\n"
@@ -172,9 +156,6 @@ def register_handlers(bot: TeleBot):
                         break
         except Exception:
             pass
-
-        if not schedule:
-            schedule = get_weekly_timetable(day_order)
 
         text = format_day_order_message(day_order, schedule)
 
