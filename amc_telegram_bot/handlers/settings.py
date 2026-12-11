@@ -1,6 +1,25 @@
 from telebot import TeleBot
-from telebot.types import Message
-from ..utils.sdk_helper import get_client_for_user
+from telebot.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
+from ..utils.sdk_helper import get_client_for_user, UserNotRegistered
+from ..utils.cache import user_cache
+
+
+def settings_inline_menu(chat_id: int):
+    notif_enabled = user_cache.get(chat_id, "notif_enabled")
+    if notif_enabled is None:
+        notif_enabled = True
+    target_pct = user_cache.get(chat_id, "target_pct") or 75
+
+    notif_lbl = "🔔 Alerts: ON" if notif_enabled else "🔕 Alerts: OFF"
+    markup = InlineKeyboardMarkup(row_width=2)
+    markup.add(
+        InlineKeyboardButton(notif_lbl, callback_data="set_toggle_notif"),
+        InlineKeyboardButton(f"🎯 Target: {target_pct}%", callback_data="set_cycle_target"),
+        InlineKeyboardButton("🏫 Portal Info", callback_data="set_portal_info"),
+        InlineKeyboardButton("🧹 Clear Cache", callback_data="set_clear_cache"),
+        InlineKeyboardButton("🔄 Switch Account", callback_data="set_switch_account")
+    )
+    return markup
 
 
 def register_handlers(bot: TeleBot):
@@ -11,12 +30,10 @@ def register_handlers(bot: TeleBot):
         from ..utils.session_manager import session_manager, attendance_cache
         from ..database.sqlite import supabase
 
-        # 1. Clear memory session and attendance cache
         session_manager.remove_client(chat_id)
-        if chat_id in attendance_cache:
-            del attendance_cache[chat_id]
+        attendance_cache.pop(chat_id, None)
+        user_cache.clear_user(chat_id)
 
-        # 2. Clear cached profile and attendance from Supabase
         try:
             supabase.table("student_profiles").delete().eq("telegram_id", chat_id).execute()
             supabase.table("attendance").delete().eq("telegram_id", chat_id).execute()
@@ -25,39 +42,70 @@ def register_handlers(bot: TeleBot):
 
         bot.send_message(
             chat_id,
-            "🧹 *Cache Cleared Successfully!*\n\nAll cached profile, attendance, and session tokens have been refreshed from the server. Your next requests will fetch live data from the college portal.",
+            "🧹 *Cache Cleared Successfully!*\n\nAll cached profile, attendance, and session tokens have been refreshed.",
             parse_mode="Markdown"
         )
 
     @bot.message_handler(func=lambda msg: msg.text in ("⚙️ Settings", "/settings"))
-
     def cmd_settings(message: Message):
-
-        client = get_client_for_user(message.chat.id)
-
-        if not client:
-            bot.send_message(message.chat.id, "Please log in first using `/login`.")
+        chat_id = message.chat.id
+        try:
+            client = get_client_for_user(chat_id)
+        except UserNotRegistered:
+            bot.send_message(chat_id, "Please tap **🔐 Login** first.", parse_mode="Markdown")
             return
 
-        loading_msg = bot.send_message(message.chat.id, "Fetching settings...")
+        bot.send_message(
+            chat_id,
+            f"⚙️ *SETTINGS & PREFERENCES*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n🆔 *Account:* `{client.reg_no}`\n\nChoose an option below:",
+            parse_mode="Markdown",
+            reply_markup=settings_inline_menu(chat_id)
+        )
 
-        try:
-            settings = client.settings()
-            text = (
-                "⚙️ *Portal Settings*\n\n"
-                f"*SMS Sender Name:* {settings.sms_sender_name}\n"
-                f"*Staff Biometric Attendance:* {'Enabled' if settings.biometric_teaching_enable == '1' else 'Disabled'}\n"
-                f"*Student Biometric Attendance:* {'Enabled' if settings.stud_biometric_enable == '1' else 'Disabled'}\n"
-            )
-            bot.edit_message_text(
-                chat_id=message.chat.id,
-                message_id=loading_msg.message_id,
-                text=text,
-                parse_mode="Markdown"
-            )
-        except Exception as e:
-            bot.edit_message_text(
-                chat_id=message.chat.id,
-                message_id=loading_msg.message_id,
-                text=f"Failed to fetch settings: {str(e)}"
-            )
+    @bot.callback_query_handler(func=lambda call: call.data.startswith("set_"))
+    def handle_settings_callbacks(call: CallbackQuery):
+        chat_id = call.message.chat.id
+        msg_id = call.message.message_id
+
+        if call.data == "set_toggle_notif":
+            curr = user_cache.get(chat_id, "notif_enabled")
+            curr = True if curr is None else curr
+            user_cache.set(chat_id, "notif_enabled", not curr, ttl=86400 * 30)
+            bot.answer_callback_query(call.id, f"Alerts {'enabled' if not curr else 'disabled'}!")
+            bot.edit_message_reply_markup(chat_id=chat_id, message_id=msg_id, reply_markup=settings_inline_menu(chat_id))
+
+        elif call.data == "set_cycle_target":
+            curr = user_cache.get(chat_id, "target_pct") or 75
+            nxt = {75: 80, 80: 85, 85: 75}.get(curr, 75)
+            user_cache.set(chat_id, "target_pct", nxt, ttl=86400 * 30)
+            bot.answer_callback_query(call.id, f"Attendance target set to {nxt}%")
+            bot.edit_message_reply_markup(chat_id=chat_id, message_id=msg_id, reply_markup=settings_inline_menu(chat_id))
+
+        elif call.data == "set_portal_info":
+            bot.answer_callback_query(call.id, "Fetching portal info...")
+            try:
+                client = get_client_for_user(chat_id)
+                s = client.settings()
+                text = (
+                    "🏫 *Portal Settings*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                    f"• *SMS Sender:* `{s.sms_sender_name}`\n"
+                    f"• *Staff Biometric:* `{'Enabled' if s.biometric_teaching_enable == '1' else 'Disabled'}`\n"
+                    f"• *Student Biometric:* `{'Enabled' if s.stud_biometric_enable == '1' else 'Disabled'}`"
+                )
+                bot.edit_message_text(text, chat_id=chat_id, message_id=msg_id, parse_mode="Markdown", reply_markup=settings_inline_menu(chat_id))
+            except Exception as e:
+                bot.edit_message_text(f"❌ Failed to fetch settings: {e}", chat_id=chat_id, message_id=msg_id, reply_markup=settings_inline_menu(chat_id))
+
+        elif call.data == "set_clear_cache":
+            bot.answer_callback_query(call.id, "Clearing cache...")
+            cmd_clear_cache(call.message)
+
+        elif call.data == "set_switch_account":
+            from ..database.sqlite import delete_credentials
+            from ..utils.session_manager import session_manager
+            from ..keyboards.menu import login_menu
+            delete_credentials(chat_id)
+            session_manager.remove_client(chat_id)
+            user_cache.clear_user(chat_id)
+            bot.answer_callback_query(call.id, "Logged out!")
+            bot.send_message(chat_id, "🔄 Logged out. Tap **🔐 Login** below to sign in with another account.", parse_mode="Markdown", reply_markup=login_menu())
