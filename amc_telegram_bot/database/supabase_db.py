@@ -175,13 +175,8 @@ def get_credentials(telegram_id: int):
 
 @retry_on_disconnect
 def delete_credentials(telegram_id: int):
-    # Clear user from database as well as cached profile and attendance
+    # Remove active credentials from users table on logout, but preserve student_profiles in database
     supabase.table("users").delete().eq("telegram_id", telegram_id).execute()
-    try:
-        supabase.table("student_profiles").delete().eq("telegram_id", telegram_id).execute()
-        supabase.table("attendance").delete().eq("telegram_id", telegram_id).execute()
-    except Exception:
-        pass
 
 
 @retry_on_disconnect
