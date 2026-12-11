@@ -141,8 +141,14 @@ def register_handlers(bot: TeleBot):
         schedule = []
 
         try:
-            client = get_client_for_user(call.message.chat.id)
-            full_att = client.full_attendance()
+            from ..utils.cache import user_cache
+            chat_id = call.message.chat.id
+            full_att = user_cache.get(chat_id, "full_attendance")
+            if not full_att:
+                client = get_client_for_user(chat_id)
+                full_att = client.full_attendance()
+                if full_att:
+                    user_cache.set(chat_id, "full_attendance", full_att, ttl=600)
             if full_att and full_att.dayorder_records and day_num is not None:
                 for rec in full_att.dayorder_records:
                     if str(rec.day_value).strip() == str(day_num) and rec.timetable:

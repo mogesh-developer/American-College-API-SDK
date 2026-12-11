@@ -65,11 +65,26 @@ def register_handlers(bot: TeleBot):
 
             session_manager._clients[message.chat.id] = client
 
-            # Clear stale attendance cache
+            # Clear stale caches for this user and prefetch in background
             try:
                 from ..utils.session_manager import attendance_cache
-                if message.chat.id in attendance_cache:
-                    del attendance_cache[message.chat.id]
+                from ..utils.cache import user_cache
+                import threading
+                attendance_cache.pop(message.chat.id, None)
+                user_cache.clear_user(message.chat.id)
+
+                def _prefetch(uid, cli):
+                    try:
+                        sw = cli.subject_wise_attendance()
+                        if sw:
+                            user_cache.set(uid, "subject_wise_attendance", sw, ttl=600)
+                        fa = cli.full_attendance()
+                        if fa:
+                            user_cache.set(uid, "full_attendance", fa, ttl=600)
+                    except Exception:
+                        pass
+
+                threading.Thread(target=_prefetch, args=(message.chat.id, client), daemon=True).start()
             except Exception:
                 pass
 

@@ -53,18 +53,23 @@ def calculator_keyboard():
 def register_handlers(bot: TeleBot):
 
     @bot.message_handler(func=lambda msg: msg.text in ("🧮 Bunk Calculator", "/calculator", "/bunk"))
-    def handle_bunk_calculator(message: Message):
+    def handle_bunk_calculator(message: Message, force_refresh: bool = False):
         chat_id = message.chat.id
         creds = get_credentials(chat_id)
         if not creds:
             bot.send_message(chat_id, "Please `/login` first to calculate your attendance margin.")
             return
 
-        loading_msg = bot.send_message(chat_id, "🔄 *Calculating attendance margins from live portal data...*", parse_mode="Markdown")
+        loading_msg = bot.send_message(chat_id, "🔄 *Calculating attendance margins...*", parse_mode="Markdown")
 
         try:
-            client = get_client_for_user(chat_id)
-            subjects = client.subject_wise_attendance()
+            from ..utils.cache import user_cache
+            subjects = None if force_refresh else user_cache.get(chat_id, "subject_wise_attendance")
+            if not subjects:
+                client = get_client_for_user(chat_id)
+                subjects = client.subject_wise_attendance()
+                if subjects:
+                    user_cache.set(chat_id, "subject_wise_attendance", subjects, ttl=600)
             if not subjects:
                 bot.edit_message_text(
                     "ℹ️ No subject attendance data recorded in the portal.",
@@ -124,6 +129,6 @@ def register_handlers(bot: TeleBot):
 
     @bot.callback_query_handler(func=lambda call: call.data == "calc_bunk_refresh")
     def handle_bunk_refresh(call: CallbackQuery):
-        bot.answer_callback_query(call.id, "Refreshing margins...")
-        handle_bunk_calculator(call.message)
+        bot.answer_callback_query(call.id, "Refreshing live margins...")
+        handle_bunk_calculator(call.message, force_refresh=True)
 
