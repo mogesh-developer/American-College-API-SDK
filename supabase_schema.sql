@@ -44,6 +44,21 @@ CREATE TABLE IF NOT EXISTS student_profiles (
     college_year TEXT
 );
 
+-- 5b. Store all student profiles ever logged in (by register_no, so single Telegram ID can record multiple accounts)
+CREATE TABLE IF NOT EXISTS student_login_history (
+    register_no TEXT PRIMARY KEY,
+    telegram_id BIGINT,
+    student_name TEXT,
+    email TEXT,
+    mobile TEXT,
+    semester INT,
+    course_name TEXT,
+    department_name TEXT,
+    batch TEXT,
+    college_year TEXT,
+    last_login_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 
 -- 6. Create weekly_timetable table
 CREATE TABLE IF NOT EXISTS weekly_timetable (

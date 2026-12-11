@@ -110,6 +110,12 @@ def save_profile(telegram_id: int, p):
         "college_year": p.college_year
     }
     supabase.table("student_profiles").upsert(data).execute()
+    try:
+        if p.register_no:
+            history_data = dict(data)
+            supabase.table("student_login_history").upsert(history_data).execute()
+    except Exception:
+        pass
 
 
 @retry_on_disconnect
