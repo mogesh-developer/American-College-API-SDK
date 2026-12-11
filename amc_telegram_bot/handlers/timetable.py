@@ -21,7 +21,7 @@ def get_day_order_keyboard():
 
 def format_schedule_from_api(tt_obj):
     """
-    Format schedule dynamically from college API Timetable response object.
+    Format schedule dynamically from college API Timetable response object in a clean table layout.
     """
     if tt_obj.is_holiday:
         h_name = tt_obj.holiday.holiday_name if tt_obj.holiday else "Holiday"
@@ -30,13 +30,14 @@ def format_schedule_from_api(tt_obj):
     if not tt_obj.schedule:
         return "ℹ️ *No classes scheduled for today in the portal.* 🏖️\n\n"
 
-    lines = ["📝 *Today's Portal Schedule:*\n"]
+    lines = ["📝 *Today's Schedule:*", "```", f"{'Hr':<3} {'Subject':<22} {'Staff':<8}", "-" * 35]
     for item in tt_obj.schedule:
-        sub_name = item.subject_name or (f"Subject #{item.subject_id}" if item.subject_id else "Class")
-        staff = f" | `{item.teacher_name}`" if item.teacher_name else ""
-        lines.append(f"🕒 *Hour {item.hour}:* **{sub_name}**{staff}\n")
+        sub_name = (item.subject_name or (f"Subject #{item.subject_id}" if item.subject_id else "Class"))[:21]
+        staff = (item.teacher_name or "-")[:8]
+        lines.append(f"H{item.hour:<2} {sub_name:<22} {staff:<8}")
+    lines.append("```\n")
 
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines)
 
 
 def format_day_order_message(day_order, schedule):
@@ -47,13 +48,13 @@ def format_day_order_message(day_order, schedule):
     if not schedule:
         text += "ℹ️ *No predefined timetable entries found for this day order.*\n\n"
     else:
+        lines = ["```", f"{'Hr':<3} {'Subject':<22} {'Staff':<8}", "-" * 35]
         for entry in schedule:
-            code = f"`{entry['code']}` " if entry.get("code") else ""
-            staff = f" | `{entry['staff']}`" if entry.get("staff") else ""
-            text += (
-                f"🕒 *Hour {entry['hour']}:* {code}\n"
-                f"  ↳ *{entry.get('name') or 'Subject'}*{staff}\n\n"
-            )
+            name = (entry.get("name") or entry.get("code") or "Subject")[:21]
+            staff = (entry.get("staff") or "-")[:8]
+            lines.append(f"H{entry['hour']:<2} {name:<22} {staff:<8}")
+        lines.append("```\n")
+        text += "\n".join(lines)
     text += (
         "━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         "🔍 *Select a Day Order below to view its schedule:*"
