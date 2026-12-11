@@ -72,10 +72,20 @@ class AMCSession:
 
         logger.info("POST %s", url)
 
-        response = self.session.post(
-            url,
-            **kwargs
-        )
+        try:
+            response = self.session.post(
+                url,
+                **kwargs
+            )
+        except Exception as e:
+            if "timeout" in str(e).lower():
+                logger.warning("POST %s timed out. Retrying once...", url)
+                response = self.session.post(
+                    url,
+                    **kwargs
+                )
+            else:
+                raise
 
         logger.info(
             "POST %s %d %s",

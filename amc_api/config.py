@@ -11,7 +11,7 @@ class Config:
     )
 
     timeout: int = field(
-        default_factory=lambda: int(os.getenv("AMC_TIMEOUT", "30"))
+        default_factory=lambda: int(os.getenv("AMC_TIMEOUT", "60"))
     )
 
     verify_ssl: bool = field(

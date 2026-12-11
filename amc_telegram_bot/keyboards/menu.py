@@ -1,6 +1,13 @@
 from telebot.types import ReplyKeyboardMarkup, KeyboardButton
 
 
+def login_menu():
+
+    markup = ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
+    markup.add(KeyboardButton("🔐 Login"))
+    return markup
+
+
 def main_menu():
 
     markup = ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)

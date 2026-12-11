@@ -1,7 +1,7 @@
 from telebot import TeleBot
 from telebot.types import Message, ReplyKeyboardRemove
 from ..database.sqlite import get_credentials, save_credentials, delete_credentials
-from ..keyboards.menu import main_menu
+from ..keyboards.menu import main_menu, login_menu
 from ..utils.session_manager import session_manager
 from amc_api import AMCClient, Config
 from amc_api.exceptions import LoginError
@@ -23,11 +23,12 @@ def register_handlers(bot: TeleBot):
         else:
             bot.send_message(
                 message.chat.id,
-                "Welcome to 🎓 AMC Student Bot!\n\nYou are not logged in yet. Please use `/login` to register your credentials.",
-                reply_markup=ReplyKeyboardRemove()
+                "Welcome to 🎓 AMC Student Bot!\n\nYou are not logged in yet. Tap **🔐 Login** below to register your credentials.",
+                parse_mode="Markdown",
+                reply_markup=login_menu()
             )
 
-    @bot.message_handler(commands=["login"])
+    @bot.message_handler(func=lambda msg: msg.text in ("🔐 Login", "/login"))
     def cmd_login(message: Message):
 
         msg = bot.send_message(message.chat.id, "Please enter your Register Number:")
@@ -102,6 +103,7 @@ def register_handlers(bot: TeleBot):
         session_manager.remove_client(message.chat.id)
         bot.send_message(
             message.chat.id,
-            "Logged out successfully. Credentials cleared from database.",
-            reply_markup=ReplyKeyboardRemove()
+            "Logged out successfully. Tap **🔐 Login** below whenever you want to sign in again.",
+            parse_mode="Markdown",
+            reply_markup=login_menu()
         )
