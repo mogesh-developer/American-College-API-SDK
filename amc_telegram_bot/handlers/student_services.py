@@ -55,6 +55,74 @@ def register_handlers(bot: TeleBot):
             reply_markup=elective_inline_menu()
         )
 
+    # Digital ID Card
+    @bot.message_handler(func=lambda msg: msg.text in ("🪪 ID Card", "/idcard"))
+    def handle_id_card(message: Message):
+        chat_id = message.chat.id
+        creds = get_credentials(chat_id)
+        if not creds:
+            bot.send_message(chat_id, "Please `/login` first to view your Digital ID Card.")
+            return
+
+        loading_msg = bot.send_message(chat_id, "🔄 *Generating Digital Student ID Card...*", parse_mode="Markdown")
+        try:
+            client = session_manager.get_client(
+                telegram_id=chat_id,
+                reg_no=creds["reg_no"],
+                dob=creds["dob"],
+                token=creds.get("token")
+            )
+            p = client.profile()
+            text = (
+                "🪪 *THE AMERICAN COLLEGE — DIGITAL ID CARD*\n"
+                "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
+                f"👤 *Name:* `{p.student_name}`\n"
+                f"🆔 *Register No:* `{p.register_no}`\n"
+                f"🎓 *Course:* `{p.course_name}`\n"
+                f"🏫 *Department:* `{p.department_name}`\n"
+                f"📅 *Batch:* `{p.batch}` | *Year:* `{p.college_year}`\n"
+                f"📚 *Semester:* `{p.semester}`\n"
+                f"📞 *Mobile:* `{p.mobile}`\n"
+                "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+            )
+            bot.edit_message_text(text, chat_id=chat_id, message_id=loading_msg.message_id, parse_mode="Markdown")
+        except Exception as e:
+            bot.edit_message_text(f"❌ Failed to generate ID Card: {e}", chat_id=chat_id, message_id=loading_msg.message_id)
+
+    # Syllabus
+    @bot.message_handler(func=lambda msg: msg.text in ("📖 Syllabus", "/syllabus"))
+    def handle_syllabus(message: Message):
+        chat_id = message.chat.id
+        creds = get_credentials(chat_id)
+        if not creds:
+            bot.send_message(chat_id, "Please `/login` first to view your syllabus.")
+            return
+
+        loading_msg = bot.send_message(chat_id, "🔄 *Fetching course syllabus from portal...*", parse_mode="Markdown")
+        try:
+            client = session_manager.get_client(
+                telegram_id=chat_id,
+                reg_no=creds["reg_no"],
+                dob=creds["dob"],
+                token=creds.get("token")
+            )
+            items = client.syllabus()
+            if not items:
+                text = "ℹ️ *No syllabus records found for your current semester.*"
+            else:
+                lines = ["📖 *CURRENT SEMESTER SYLLABUS*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n"]
+                for it in items[:15]:
+                    if isinstance(it, dict):
+                        code = it.get("subject_code") or it.get("sub_code") or ""
+                        name = it.get("subject_name") or it.get("sub_name") or "Subject"
+                        lines.append(f"• `{code}` - *{name}*")
+                    else:
+                        lines.append(f"• {it}")
+                text = "\n".join(lines)
+            bot.edit_message_text(text, chat_id=chat_id, message_id=loading_msg.message_id, parse_mode="Markdown")
+        except Exception as e:
+            bot.edit_message_text(f"❌ Failed to fetch syllabus: {e}", chat_id=chat_id, message_id=loading_msg.message_id)
+
     # Placement Callbacks
     @bot.callback_query_handler(func=lambda call: call.data.startswith("place_"))
     def handle_placement_callbacks(call: CallbackQuery):

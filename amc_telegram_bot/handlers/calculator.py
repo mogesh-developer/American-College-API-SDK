@@ -126,3 +126,4 @@ def register_handlers(bot: TeleBot):
     def handle_bunk_refresh(call: CallbackQuery):
         bot.answer_callback_query(call.id, "Refreshing margins...")
         handle_bunk_calculator(call.message)
+

@@ -21,3 +21,7 @@ class TimetableService(BaseService):
 
         return Timetable.from_dict(data)
 
+    def syllabus(self):
+        data = self._post(endpoints.SYLLABUS_LIST)
+        return data.get("data", []) if isinstance(data, dict) else data
+

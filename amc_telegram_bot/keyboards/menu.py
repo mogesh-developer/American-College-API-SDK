@@ -9,6 +9,7 @@ def main_menu():
         KeyboardButton("🎓 Profile"), KeyboardButton("📊 Attendance"),
         KeyboardButton("🧮 Bunk Calculator"), KeyboardButton("📅 Timetable"),
         KeyboardButton("📝 Exam & Results"), KeyboardButton("🎟️ Hall Ticket"),
+        KeyboardButton("🪪 ID Card"), KeyboardButton("📖 Syllabus"),
         KeyboardButton("💰 Fees"), KeyboardButton("💼 Placements"),
         KeyboardButton("📚 Electives"), KeyboardButton("🔔 Notifications"),
         KeyboardButton("📰 News"), KeyboardButton("🔄 Clear Cache"),

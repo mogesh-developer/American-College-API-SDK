@@ -106,6 +106,10 @@ class AMCClient:
 
         return self.timetable_service.get(type_str=type_str, date_str=date_str)
 
+    def syllabus(self):
+
+        return self.timetable_service.syllabus()
+
 
     # --------------------
     # Timetable Day Value
