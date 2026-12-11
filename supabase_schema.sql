@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS student_login_history (
 );
 
 
--- 6. Create weekly_timetable table
+-- 6. Create weekly_timetable table (optional dynamic cache)
 CREATE TABLE IF NOT EXISTS weekly_timetable (
     day_order TEXT,
     hour INT,
@@ -69,42 +69,3 @@ CREATE TABLE IF NOT EXISTS weekly_timetable (
     staff TEXT,
     PRIMARY KEY (day_order, hour)
 );
-
--- 7. Seed initial weekly timetable data
-INSERT INTO weekly_timetable (day_order, hour, code, subject_name, staff) VALUES
-('D1', 1, '24PCS5409', 'Natural Language Processing (NLP)', 'VB'),
-('D1', 2, '24PCS5407', 'Advanced Software Engineering (ASE)', 'CM'),
-('D1', 3, '24PCS5403', 'Advanced DBMS (ADBMS)', 'KBA'),
-('D1', 4, '24PCS5401', 'Data Mining & Warehousing (DMW)', 'KS'),
-('D1', 5, '24PCS5405', 'Digital Image Processing (DIP)', 'KB'),
-
-('D2', 1, '24PCS5409', 'Natural Language Processing (NLP)', 'VB'),
-('D2', 2, '24PCS5407', 'Advanced Software Engineering (ASE)', 'CM'),
-('D2', 3, '24PCS5401', 'Data Mining & Warehousing (DMW)', 'KS'),
-('D2', 4, '24PCS5403', 'Advanced DBMS (ADBMS)', 'KBA'),
-('D2', 5, '24PCS5405', 'Digital Image Processing (DIP)', 'KB'),
-
-('D3', 1, '24PCS5407', 'Advanced Software Engineering (ASE)', 'CM'),
-('D3', 2, '24PCS5403', 'Advanced DBMS (ADBMS)', 'KBA'),
-('D3', 3, '24PCS5401', 'Data Mining & Warehousing (DMW)', 'KS'),
-('D3', 4, '24PCS5405', 'Digital Image Processing (DIP)', 'KB'),
-('D3', 5, '24PCS5409', 'Natural Language Processing (NLP)', 'VB'),
-
-('D4', 1, '24PCS5409', 'Natural Language Processing (NLP)', 'VB'),
-('D4', 2, '24PCS5407', 'Advanced Software Engineering (ASE)', 'CM'),
-('D4', 3, '24PCS5401', 'Data Mining & Warehousing (DMW)', 'KS'),
-('D4', 4, '24PCS5301', 'Advanced DBMS Lab (ADBMS LAB)', 'KBA'),
-('D4', 5, '24PCS5301', 'Advanced DBMS Lab (ADBMS LAB)', 'KBA'),
-
-('D5', 1, '24PCS5405', 'Digital Image Processing Lab (DIP LAB)', 'KB'),
-('D5', 2, '24PCS5407', 'Advanced Software Engineering (ASE)', 'CM'),
-('D5', 3, '24PCS5409', 'Natural Language Processing (NLP)', 'VB'),
-('D5', 4, '24PCS5301', 'Advanced DBMS Lab (ADBMS LAB)', 'KBA'),
-('D5', 5, '24PCS5301', 'Advanced DBMS Lab (ADBMS LAB)', 'KBA'),
-
-('D6', 1, '24PCS5405', 'Digital Image Processing Lab (DIP LAB)', 'KB'),
-('D6', 2, '24PCS5401', 'Data Mining & Warehousing (DMW)', 'KS'),
-('D6', 3, '24PCS5409', 'Natural Language Processing (NLP)', 'VB'),
-('D6', 4, '24PCS5403', 'Advanced DBMS (ADBMS)', 'KBA'),
-('D6', 5, '24PCS5403', 'Advanced DBMS (ADBMS)', 'KBA')
-ON CONFLICT (day_order, hour) DO NOTHING;
