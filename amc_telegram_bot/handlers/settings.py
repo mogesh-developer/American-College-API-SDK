@@ -116,7 +116,6 @@ def register_handlers(bot: TeleBot):
             about_text = (
                 "👨‍💻 *ABOUT THE DEVELOPER*\n"
                 "━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-                "✨ *Built by:* `Mogeshwaran M`\n"
                 "🆔 *Roll No:* `25PCS205`\n"
                 "🎓 *Class:* `II Year M.Sc. Computer Science`\n"
                 "🏫 *College:* `The American College`\n"
@@ -140,7 +139,6 @@ def register_handlers(bot: TeleBot):
         about_text = (
             "👨‍💻 *ABOUT THE DEVELOPER*\n"
             "━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-            "✨ *Built by:* `Mogeshwaran M`\n"
             "🆔 *Roll No:* `25PCS205`\n"
             "🎓 *Class:* `II Year M.Sc. Computer Science`\n"
             "🏫 *College:* `The American College`\n"
