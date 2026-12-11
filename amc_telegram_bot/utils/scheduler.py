@@ -409,6 +409,8 @@ def start_scheduler():
             hour=8,
             minute=45,
             id="morning_job",
+            misfire_grace_time=3600,
+            coalesce=True,
             replace_existing=True
         )
         
@@ -419,6 +421,8 @@ def start_scheduler():
             hour=14,
             minute=0,
             id="afternoon_job_2pm",
+            misfire_grace_time=3600,
+            coalesce=True,
             replace_existing=True
         )
 
@@ -430,6 +434,8 @@ def start_scheduler():
             hour=17,
             minute=0,
             id="friday_weekly_recap_job",
+            misfire_grace_time=3600,
+            coalesce=True,
             replace_existing=True
         )
 
@@ -441,6 +447,8 @@ def start_scheduler():
             hour=19,
             minute=0,
             id="evening_job_7pm",
+            misfire_grace_time=3600,
+            coalesce=True,
             replace_existing=True
         )
         
