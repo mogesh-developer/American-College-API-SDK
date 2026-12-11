@@ -14,11 +14,21 @@ class InternalMark:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]):
+        mark_val = (
+            data.get("mark")
+            or data.get("secured_mark")
+            or data.get("marks")
+            or data.get("test_total")
+            or data.get("precised_test_total")
+            or data.get("converted_test_total")
+            or data.get("final_total")
+            or ""
+        )
         return cls(
             subject_code=str(data.get("subject_code") or data.get("sub_code") or ""),
             subject_name=str(data.get("subject_name") or data.get("sub_name") or ""),
-            mark=str(data.get("mark") or data.get("secured_mark") or data.get("marks") or ""),
-            max_mark=str(data.get("max_mark") or data.get("maximum_mark") or ""),
+            mark=str(mark_val),
+            max_mark=str(data.get("max_mark") or data.get("maximum_mark") or data.get("final_max_marks") or ""),
             test_name=data.get("test_name") or data.get("exam_name"),
             semester=data.get("semester") or data.get("sem"),
             raw_data=data

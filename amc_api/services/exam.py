@@ -21,8 +21,26 @@ class ExamService(BaseService):
             try:
                 sub_data = self._post(endpoints.INT_RESULT_SUBJECTS, payload if payload else None)
                 sub_resp = APIResponse(sub_data)
-                if sub_resp.data:
-                    marks = parse_many(InternalMark, sub_resp.data)
+                subjects = sub_resp.data if isinstance(sub_resp.data, list) else []
+                detailed_marks = []
+                for sub in subjects:
+                    if not isinstance(sub, dict):
+                        continue
+                    sub_id = sub.get("subject_id") or sub.get("id")
+                    if sub_id:
+                        m_payload = {"subject_id": sub_id}
+                        if semester:
+                            m_payload["semester"] = semester
+                        try:
+                            m_data = self._post(endpoints.INT_RESULT_SUBJECT_MARKS, m_payload)
+                            m_list = m_data.get("marks") if isinstance(m_data, dict) else []
+                            if isinstance(m_list, list) and m_list:
+                                detailed_marks.extend(parse_many(InternalMark, m_list))
+                                continue
+                        except Exception:
+                            pass
+                    detailed_marks.append(InternalMark.from_dict(sub))
+                marks = detailed_marks
             except Exception:
                 pass
 
