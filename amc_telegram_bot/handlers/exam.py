@@ -9,11 +9,26 @@ from amc_api.exceptions import AMCException
 def exam_inline_menu():
     markup = InlineKeyboardMarkup(row_width=2)
     markup.add(
-        InlineKeyboardButton("📊 Internal Marks (CIA)", callback_data="exam_internals"),
+        InlineKeyboardButton("📊 Internal Marks (CIA)", callback_data="exam_internals_menu"),
         InlineKeyboardButton("🎯 Target Exam Marks", callback_data="exam_target_marks"),
         InlineKeyboardButton("🏆 Semester Results", callback_data="exam_results"),
         InlineKeyboardButton("📜 Available Exam Months", callback_data="exam_months"),
         InlineKeyboardButton("📑 All Marks Sheet", callback_data="exam_all_marks")
+    )
+    return markup
+
+
+def internal_semester_menu():
+    markup = InlineKeyboardMarkup(row_width=3)
+    markup.add(
+        InlineKeyboardButton("Sem 1", callback_data="exam_int_sem_1"),
+        InlineKeyboardButton("Sem 2", callback_data="exam_int_sem_2"),
+        InlineKeyboardButton("Sem 3", callback_data="exam_int_sem_3"),
+        InlineKeyboardButton("Sem 4", callback_data="exam_int_sem_4"),
+        InlineKeyboardButton("Sem 5", callback_data="exam_int_sem_5"),
+        InlineKeyboardButton("Sem 6", callback_data="exam_int_sem_6"),
+        InlineKeyboardButton("📋 Latest / All", callback_data="exam_int_sem_all"),
+        InlineKeyboardButton("⬅️ Back", callback_data="exam_back")
     )
     return markup
 
@@ -52,21 +67,44 @@ def register_handlers(bot: TeleBot):
 
         bot.answer_callback_query(call.id, "Fetching exam data...")
 
-        if call.data == "exam_internals":
+        if call.data == "exam_back":
+            bot.edit_message_text(
+                "📝 **Examination & Academic Results**\n\nChoose an option below to fetch your marks:",
+                chat_id=chat_id,
+                message_id=call.message.message_id,
+                parse_mode="Markdown",
+                reply_markup=exam_inline_menu()
+            )
+            return
+
+        if call.data == "exam_internals_menu":
+            bot.edit_message_text(
+                "📊 **Internal Marks (CIA)**\n\nSelect a semester:",
+                chat_id=chat_id,
+                message_id=call.message.message_id,
+                parse_mode="Markdown",
+                reply_markup=internal_semester_menu()
+            )
+            return
+
+        if call.data.startswith("exam_int_sem_"):
+            sem_val = call.data.replace("exam_int_sem_", "")
+            sem_param = None if sem_val == "all" else sem_val
             try:
-                marks = client.internal_marks()
+                marks = client.internal_marks(semester=sem_param)
+                title = f"Semester {sem_val}" if sem_param else "Latest / All"
                 if not marks:
-                    text = "ℹ️ No continuous internal assessment marks found."
+                    text = f"ℹ️ No continuous internal assessment marks found for **{title}**."
                 else:
-                    lines = ["📊 **Continuous Internal Assessment (CIA):**\n"]
+                    lines = [f"📊 **Internal Marks (CIA) — {title}:**\n"]
                     for m in marks[:15]:
                         test = f" ({m.test_name})" if m.test_name else ""
                         max_m = f"/{m.max_mark}" if m.max_mark else ""
                         lines.append(f"• **{m.subject_code}** - {m.subject_name}\n  🎯 Mark: `{m.mark}{max_m}`{test}")
                     text = "\n".join(lines)
-                bot.edit_message_text(text, chat_id=chat_id, message_id=call.message.message_id, parse_mode="Markdown", reply_markup=exam_inline_menu())
+                bot.edit_message_text(text, chat_id=chat_id, message_id=call.message.message_id, parse_mode="Markdown", reply_markup=internal_semester_menu())
             except AMCException as e:
-                bot.edit_message_text(f"❌ Failed to fetch internal marks: {e}", chat_id=chat_id, message_id=call.message.message_id, reply_markup=exam_inline_menu())
+                bot.edit_message_text(f"❌ Failed to fetch internal marks: {e}", chat_id=chat_id, message_id=call.message.message_id, reply_markup=internal_semester_menu())
 
         elif call.data == "exam_results":
             try:
