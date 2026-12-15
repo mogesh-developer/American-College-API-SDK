@@ -38,7 +38,7 @@ def register_handlers(bot: TeleBot):
 
         reg_no = message.text.strip()
 
-        msg = bot.send_message(message.chat.id, "Please enter your Date of Birth (YYYY-MM-DD):")
+        msg = bot.send_message(message.chat.id, "Please enter your Portal Password (or DOB if not changed):")
         bot.register_next_step_handler(msg, process_dob, reg_no)
 
     def process_dob(message: Message, reg_no: str):
