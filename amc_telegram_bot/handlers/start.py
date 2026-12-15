@@ -36,7 +36,15 @@ def register_handlers(bot: TeleBot):
 
     def process_reg_no(message: Message):
 
-        reg_no = message.text.strip()
+        reg_no = (message.text or "").strip()
+        if not reg_no or reg_no in ("🔐 Login", "/login", "/start") or reg_no.startswith("/"):
+            msg = bot.send_message(
+                message.chat.id,
+                "⚠️ Please enter a valid **Register Number** (e.g., `25PCS205`):",
+                parse_mode="Markdown"
+            )
+            bot.register_next_step_handler(msg, process_reg_no)
+            return
 
         msg = bot.send_message(message.chat.id, "Please enter your Portal Password (or DOB if not changed):")
         bot.register_next_step_handler(msg, process_dob, reg_no)
