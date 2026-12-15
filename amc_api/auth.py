@@ -29,6 +29,24 @@ class AMCAuth:
         data = response.json()
 
         if str(data.get("errorcode")) != "200":
+            # Fallback: try v2 password login endpoint if student switched from DOB to password
+            try:
+                v2_resp = self.session.post(
+                    self.session.config.base_url + "/api/mob/v2/login/check-password",
+                    data={
+                        "username": reg_no.strip().upper(),
+                        "registerno": reg_no.strip().upper(),
+                        "password": dob.strip()
+                    }
+                )
+                if v2_resp.status_code == 200:
+                    v2_data = v2_resp.json()
+                    if str(v2_data.get("status")) == "1" and v2_data.get("api"):
+                        self.session.set_token(v2_data["api"])
+                        return v2_data
+            except Exception:
+                pass
+
             msg = data.get("message") or "Invalid Register Number or Password/DOB"
             raise LoginError(msg)
 
