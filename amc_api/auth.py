@@ -15,7 +15,8 @@ class AMCAuth:
             "student_status": "admitted",
             "fgh_dkv": "",
             "registerno": reg_no.strip().upper(),
-            "dob": dob.strip()
+            "dob": dob.strip(),
+            "password": dob.strip()
         }
 
         response = self.session.post(
@@ -27,8 +28,9 @@ class AMCAuth:
 
         data = response.json()
 
-        if data.get("errorcode") != "200":
-            raise LoginError("Invalid Register Number or DOB")
+        if str(data.get("errorcode")) != "200":
+            msg = data.get("message") or "Invalid Register Number or Password/DOB"
+            raise LoginError(msg)
 
         token = data["api"]
 
