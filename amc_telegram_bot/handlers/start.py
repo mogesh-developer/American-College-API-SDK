@@ -98,11 +98,12 @@ def register_handlers(bot: TeleBot):
                 "Use the menu buttons below to access your portal resources:",
                 reply_markup=main_menu()
             )
-        except LoginError:
+        except LoginError as e:
             bot.edit_message_text(
                 chat_id=message.chat.id,
                 message_id=loading_msg.message_id,
-                text="Login failed. Invalid Register Number or DOB. Please try `/login` again."
+                text=f"❌ Login failed: {e}\nPlease tap **🔐 Login** to try again.",
+                parse_mode="Markdown"
             )
         except Exception as e:
             bot.edit_message_text(
