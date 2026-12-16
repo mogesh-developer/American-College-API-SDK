@@ -71,6 +71,16 @@ class AMCClient:
 
         from .models.profile import Profile
         if not self.user or "data" not in self.user:
+            if self.session.api_token:
+                try:
+                    resp = self.session.post(self.session.config.base_url + "/api/mob/stu/v2/profile")
+                    if resp.status_code == 200:
+                        pdata = resp.json()
+                        if isinstance(pdata, dict) and pdata.get("data"):
+                            self.user = pdata
+                            return Profile.from_dict(self.user["data"])
+                except Exception:
+                    pass
             self.user = self.auth.login(self.reg_no, self.dob)
         return Profile.from_dict(self.user["data"])
 
