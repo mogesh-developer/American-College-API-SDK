@@ -24,6 +24,17 @@ def settings_inline_menu(chat_id: int):
     return markup
 
 
+def feedback_inline_menu():
+    markup = InlineKeyboardMarkup(row_width=2)
+    markup.add(
+        InlineKeyboardButton("⭐⭐⭐⭐⭐ Super Useful!", callback_data="fb_5star"),
+        InlineKeyboardButton("👍 Good & Fast", callback_data="fb_good"),
+        InlineKeyboardButton("🐞 Report Issue", callback_data="fb_bug"),
+        InlineKeyboardButton("💡 Suggest Feature", callback_data="fb_feature")
+    )
+    return markup
+
+
 def register_handlers(bot: TeleBot):
 
     @bot.message_handler(func=lambda msg: msg.text in ("🔄 Clear Cache", "/clear_cache", "/clearcache"))
@@ -106,8 +117,9 @@ def register_handlers(bot: TeleBot):
             bot.answer_callback_query(call.id)
             msg = bot.send_message(
                 chat_id,
-                "🎤 *Voice Feedback & Review*\n\nHold the microphone button and send a **Voice Message** (or type a message) to share your feedback!",
-                parse_mode="Markdown"
+                "💬🎤 *Feedback & Review*\n\nTap a quick review below, **OR** send a **Voice Message** / type your own message:",
+                parse_mode="Markdown",
+                reply_markup=feedback_inline_menu()
             )
             bot.register_next_step_handler(msg, process_feedback_message)
 
@@ -133,6 +145,37 @@ def register_handlers(bot: TeleBot):
             user_cache.clear_user(chat_id)
             bot.answer_callback_query(call.id, "Logged out!")
             bot.send_message(chat_id, "🔄 Logged out. Tap **🔐 Login** below to sign in with another account.", parse_mode="Markdown", reply_markup=login_menu())
+
+    @bot.callback_query_handler(func=lambda call: call.data.startswith("fb_"))
+    def handle_quick_feedback(call: CallbackQuery):
+        from ..database.sqlite import save_feedback
+        from ..config import ADMIN_TELEGRAM_ID
+
+        templates = {
+            "fb_5star": "⭐⭐⭐⭐⭐ Super Useful!",
+            "fb_good": "👍 Good & Fast",
+            "fb_bug": "🐞 Report Issue",
+            "fb_feature": "💡 Suggest Feature",
+        }
+        chosen = templates.get(call.data)
+        if not chosen:
+            return
+
+        chat_id = call.message.chat.id
+        username = call.from_user.username if call.from_user else None
+        bot.clear_step_handler_by_chat_id(chat_id)
+        bot.answer_callback_query(call.id, "Feedback recorded!")
+
+        try:
+            save_feedback(telegram_id=chat_id, username=username, feedback_type="text", text_message=chosen)
+            if ADMIN_TELEGRAM_ID:
+                try:
+                    bot.send_message(int(ADMIN_TELEGRAM_ID), f"⭐ *Quick Feedback* from `{chat_id}` (@{username or 'N/A'}):\n\n{chosen}", parse_mode="Markdown")
+                except Exception:
+                    pass
+            bot.edit_message_text(f"✅ *Thank you!* Recorded: `{chosen}`", chat_id=chat_id, message_id=call.message.message_id, parse_mode="Markdown")
+        except Exception as e:
+            bot.send_message(chat_id, f"❌ Could not save feedback: {e}")
 
     @bot.message_handler(commands=["about"])
     def cmd_about(message: Message):
