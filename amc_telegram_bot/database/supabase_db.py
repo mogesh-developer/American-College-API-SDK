@@ -18,7 +18,10 @@ KEY_FILE = ".key"
 
 def get_fernet_key():
     if config.ENCRYPTION_KEY:
-        return config.ENCRYPTION_KEY.encode()
+        key_str = config.ENCRYPTION_KEY.strip()
+        if key_str.startswith("ENCRYPTION_KEY="):
+            key_str = key_str.split("=", 1)[1].strip()
+        return key_str.encode()
 
     if os.path.exists(KEY_FILE):
         with open(KEY_FILE, "rb") as f:
